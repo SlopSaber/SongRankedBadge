@@ -7,7 +7,7 @@
   "description": "Show a map's rank status using the promotion badge thingy introduced in 1.28.0",
   "gameVersion": "1.45.3",
   "dependsOn": {
-    "BSIPA": "^4.2.2",
+    "BSIPA": "^5.0.0",
     "SongDetailsCache": "^1.4.0",
     "SongCore": "^3.15.0",
     "BeatSaberMarkupLanguage": "^1.12.0"
