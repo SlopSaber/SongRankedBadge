@@ -27,6 +27,7 @@ namespace SongRankedBadge
         {
             Instance = this;
             Log = logger;
+            RankStatusManager.Instance.Ready += LevelListTableCellPatch.RefreshReadyCells;
             RankStatusManager.Instance.Init();
             PluginConfig.Instance = conf.Generated<PluginConfig>();
             _modSettings = new ModSettings();
@@ -38,7 +39,16 @@ namespace SongRankedBadge
 
         private void OnMenuLoad()
         {
+            LevelListTableCellPatch.PruneRetiredBindings();
             BSMLSettings.Instance.AddSettingsMenu("Ranked Badge", "SongRankedBadge.UI.configMenu.bsml", _modSettings);
+        }
+
+        [OnExit]
+        public void OnExit()
+        {
+            MainMenuAwaiter.MainMenuInitializing -= OnMenuLoad;
+            RankStatusManager.Instance.Stop();
+            LevelListTableCellPatch.ClearBindings();
         }
     }
 }

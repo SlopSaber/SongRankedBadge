@@ -1,5 +1,7 @@
-﻿using System.Linq;
+﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
+using IPA.Utilities.Async;
 using SongDetailsCache;
 using SongDetailsCache.Structs;
 
@@ -10,16 +12,64 @@ namespace SongRankedBadge
         internal static readonly RankStatusManager Instance = new RankStatusManager();
         
         private SongDetails? _songDetails = null;
+        private Task<SongDetails>? _initialization;
+        private volatile bool _stopped;
 
+        internal event Action? Ready;
+        internal bool IsReady => !_stopped && _songDetails != null;
+        internal bool IsStopped => _stopped;
 
         internal void Init()
         {
-            Task.Factory.StartNew(async () =>
+            if (_initialization != null || _stopped) return;
+            var ownerScheduler = UnityMainThreadTaskScheduler.Default;
+            _initialization = Task.Run(InitializeSongDetails);
+            _initialization.ContinueWith(task => CompleteInitialization(task, ownerScheduler),
+                CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+        }
+
+        private static async Task<SongDetails> InitializeSongDetails()
+        {
+            Plugin.Log.Debug("Loading song details...");
+            return await SongDetails.Init().ConfigureAwait(false);
+        }
+
+        private void CompleteInitialization(Task<SongDetails> task, TaskScheduler ownerScheduler)
+        {
+            if (task.IsFaulted)
             {
-                Plugin.Log.Debug("Loading song details...");
-                _songDetails = await SongDetails.Init(); 
-                Plugin.Log.Debug("Song details loaded.");
-            });
+                ReportFailure(task.Exception!);
+                return;
+            }
+            if (task.IsCanceled || _stopped) return;
+            try
+            {
+                var publication = Task.Factory.StartNew(() =>
+                {
+                    if (_stopped) return;
+                    _songDetails = task.GetAwaiter().GetResult();
+                    Plugin.Log.Debug("Song details loaded.");
+                    Ready?.Invoke();
+                }, CancellationToken.None, TaskCreationOptions.None, ownerScheduler);
+                publication.ContinueWith(completed =>
+                {
+                    if (completed.IsFaulted) ReportFailure(completed.Exception!);
+                }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            }
+            catch (Exception error) { ReportFailure(error); }
+        }
+
+        private static void ReportFailure(Exception error)
+        {
+            try { Plugin.Log.Error(error); }
+            catch { }
+        }
+
+        internal void Stop()
+        {
+            _stopped = true;
+            Ready = null;
+            _songDetails = null;
         }
 
         internal RankStatus GetSongRankedStatus(string hash)
