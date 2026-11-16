@@ -18,7 +18,7 @@
     <BeatSaberDir>$(LocalRefsDir)</BeatSaberDir>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <LangVersion>8</LangVersion>
+    <LangVersion>10</LangVersion>
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
@@ -122,4 +122,19 @@
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
+  <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
+    <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
+    <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">$(GameVersion)</LegatoTargetVersion>
+    <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
+    <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
+    <LegatoEnableBSML>true</LegatoEnableBSML>
+    <LegatoEnableLevelListBadges>true</LegatoEnableLevelListBadges>
+    <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+    <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
+    <LegatoManifestFile>manifest.json</LegatoManifestFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.32" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

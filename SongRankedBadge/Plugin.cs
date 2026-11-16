@@ -1,9 +1,10 @@
-﻿using IPA;
+using IPA;
 using IPA.Config.Stores;
 using System.Reflection;
 using HarmonyLib;
 using BeatSaberMarkupLanguage.Settings;
-using BeatSaberMarkupLanguage.Util;
+using Legato.Presentation;
+using System;
 using SongRankedBadge.Configuration;
 using SongRankedBadge.UI;
 using IPALogger = IPA.Logging.Logger;
@@ -21,6 +22,7 @@ namespace SongRankedBadge
         private readonly Harmony _harmony = new Harmony("com.github.qe201020335.SongRankedBadge");
 
         private readonly ModSettings _modSettings;
+        private readonly IDisposable _menuSubscription;
 
         [Init]
         public Plugin(IPALogger logger, Conf conf)
@@ -32,8 +34,9 @@ namespace SongRankedBadge
             PluginConfig.Instance = conf.Generated<PluginConfig>();
             _modSettings = new ModSettings();
             Log.Debug("Config loaded");
+            LevelListTableCellPatch.Initialize();
             _harmony.PatchAll(Assembly.GetExecutingAssembly());
-            MainMenuAwaiter.MainMenuInitializing += OnMenuLoad;
+            _menuSubscription = MainMenuEvents.Subscribe(OnMenuLoad);
             Log.Info("SongRankedBadge initialized.");
         }
 
@@ -46,7 +49,7 @@ namespace SongRankedBadge
         [OnExit]
         public void OnExit()
         {
-            MainMenuAwaiter.MainMenuInitializing -= OnMenuLoad;
+            _menuSubscription.Dispose();
             RankStatusManager.Instance.Stop();
             LevelListTableCellPatch.ClearBindings();
         }
