@@ -5,7 +5,6 @@ using SongDetailsCache.Structs;
 using TMPro;
 using UnityEngine;
 using UObject = UnityEngine.Object;
-using BGLib.Polyglot;
 using SongRankedBadge.Configuration;
 
 namespace SongRankedBadge
