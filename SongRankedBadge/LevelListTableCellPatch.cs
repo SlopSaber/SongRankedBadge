@@ -11,7 +11,9 @@ namespace SongRankedBadge
 {
     public class LevelListTableCellPatch
     {
+#if !BEAT_SABER_1_11_1
         private const float OriginalBadgeBottomOffset = 0.5f;
+#endif
 
         // DF166FFF
         private static readonly Color c_promoOG = new Color32(0xDF, 0x16, 0x6F, 0xFF);
@@ -78,18 +80,22 @@ namespace SongRankedBadge
                 ____promoBadgeGo.SetActive(isPromoted || shouldApply);
                 if (!CanApply(isCurrent)) return false;
 
+#if !BEAT_SABER_1_11_1
                 var badgeRect = ____promoBadgeGo.GetComponent<RectTransform>();
                 var badgePosition = badgeRect.anchoredPosition;
                 badgePosition.y = shouldApply ? 0f : OriginalBadgeBottomOffset;
                 badgeRect.anchoredPosition = badgePosition;
                 if (!CanApply(isCurrent)) return false;
+#endif
 
                 var promoTextGo = ____promoBadgeGo.transform.Find("PromoText").gameObject;
-                var localization = promoTextGo.GetComponent<LocalizedTextMeshProUGUI>();
                 var promoTextBg = ____promoBadgeGo.GetComponent<ImageView>();
+#if !BEAT_SABER_1_11_1
+                var localization = promoTextGo.GetComponent<LocalizedTextMeshProUGUI>();
                 // can't simply destroy the script, this cell may be reused.
                 localization.enabled = !shouldApply;
                 if (!CanApply(isCurrent)) return false;
+#endif
 
                 if (shouldApply)
                 {
