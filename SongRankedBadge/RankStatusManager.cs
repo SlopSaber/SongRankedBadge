@@ -107,7 +107,11 @@ namespace SongRankedBadge
         {
             if (_readingHashes || _stopped || _pendingHashes.Count == 0) return;
             var owner = UnityMainThreadTaskScheduler.Default;
+#if LEGATO_EARLY_STANDARD_MAPS
+            string root = Path.GetFullPath(EarlyMapFiles.DefaultCustomLevelsDirectory);
+#else
             string root = Path.GetFullPath(CustomLevelsModelSO.customLevelsDirectoryPath);
+#endif
             string[] ids = _pendingHashes.ToArray();
             _readingHashes = true;
             Task.Run(() => ids.Select(levelId => EarlyMapFiles.FindHash(root, levelId)).ToArray())

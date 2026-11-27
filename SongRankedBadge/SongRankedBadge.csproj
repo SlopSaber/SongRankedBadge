@@ -135,14 +135,16 @@
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
     <LegatoManifestFile>manifest.json</LegatoManifestFile>
-    <LegatoManifestFile Condition="'$(LegatoTargetVersion)' == '0.11.1'">manifest.Early.json</LegatoManifestFile>
+    <LegatoManifestFile Condition="'$(LegatoTargetVersion)' == '0.11.1' OR '$(LegatoTargetVersion)' == '0.11.2'">manifest.Early.json</LegatoManifestFile>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(LegatoTargetVersion)' == '0.11.2'">     <DefineConstants>$(DefineConstants);LEGATO_EARLY_SCENE_SETUP</DefineConstants>   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.160" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1' AND '$(LegatoTargetVersion)' != '0.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.160" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1' AND '$(LegatoTargetVersion)' != '0.11.1' AND '$(LegatoTargetVersion)' != '0.11.2'" />
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.103" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.269" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.282" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.2'" />
   </ItemGroup>
-  <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1'">
+  <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1' OR '$(LegatoTargetVersion)' == '0.11.2'">
     <Reference Remove="BGLib.Polyglot;BeatSaber.ViewSystem;DataModels;SongCore" />
     <Reference Include="netstandard" HintPath="$(GameDirectory)\IPA\CoreLibraries\netstandard.dll" Private="false" />
     <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\UnityEngine.ImageConversionModule.dll" Private="false" />
