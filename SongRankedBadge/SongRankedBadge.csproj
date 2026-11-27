@@ -71,6 +71,8 @@
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\HMUI.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Interactable" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\Interactable.dll" Private="false"
+               Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\Interactable.dll')" />
     <Reference Include="IPA.Loader">
       <HintPath>$(GameDirectory)\Beat Saber_Data\Managed\IPA.Loader.dll</HintPath>
       <Private>False</Private>
