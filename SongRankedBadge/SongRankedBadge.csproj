@@ -140,7 +140,7 @@
   <ItemGroup>
     <PackageReference Include="LegatoBS" Version="0.1.2-local.160" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '1.11.1' AND '$(LegatoTargetVersion)' != '0.11.1'" />
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.103" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '1.11.1'" />
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.265" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.269" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.1'" />
   </ItemGroup>
   <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1'">
     <Reference Remove="BGLib.Polyglot;BeatSaber.ViewSystem;DataModels;SongCore" />
