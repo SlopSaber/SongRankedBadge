@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using HMUI;
-using SongDetailsCache.Structs;
 using TMPro;
 using UnityEngine;
 using UObject = UnityEngine.Object;
@@ -11,7 +10,7 @@ namespace SongRankedBadge
 {
     public class LevelListTableCellPatch
     {
-#if !BEAT_SABER_1_11_1
+#if !BEAT_SABER_1_11_1 && !LEGATO_EARLY_SCENE_SETUP
         private const float OriginalBadgeBottomOffset = 0.5f;
 #endif
 
@@ -46,6 +45,23 @@ namespace SongRankedBadge
         internal static void PruneRetiredBindings() => Legato.Presentation.LevelListBadgeBindings.PruneRetiredBindings();
         internal static void RefreshReadyCells() => Legato.Presentation.LevelListBadgeBindings.RefreshReadyCells();
 
+#if LEGATO_EARLY_SCENE_SETUP
+        private static bool ApplyBadge(string levelId, GameObject badge, Func<bool> isCurrent)
+        {
+            if (!CanApply(isCurrent) || !RankStatusManager.Instance.TryGetEarlyRank(levelId, out RankStatus status)) return false;
+
+            bool show = status != RankStatus.None && (status != RankStatus.Curated || PluginConfig.Instance.ShowCurated);
+            badge.SetActive(show);
+            if (show && CanApply(isCurrent))
+            {
+                badge.GetComponent<UnityEngine.UI.Image>().color = PluginConfig.Instance.DifferentColor ? Colors[status] : c_promoOG;
+                badge.transform.Find("PromoText").GetComponent<TMP_Text>().text = status == RankStatus.Curated || PluginConfig.Instance.DifferentText
+                    ? Texts[status]
+                    : Texts[RankStatus.Ranked];
+            }
+            return CanApply(isCurrent);
+        }
+#else
         private static bool ApplyBadge(BeatmapLevel beatmapLevel, bool isPromoted, GameObject ____promoBadgeGo, Func<bool>? isCurrent = null)
         {
             if (!CanApply(isCurrent)) return false;
@@ -125,6 +141,7 @@ namespace SongRankedBadge
             }
             return false;
         }
+#endif
 
         private static bool CanApply(Func<bool>? isCurrent) => !RankStatusManager.Instance.IsStopped &&
             PluginConfig.Instance.ModEnable && (isCurrent == null || isCurrent());

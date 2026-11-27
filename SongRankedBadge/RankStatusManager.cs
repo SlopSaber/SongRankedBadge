@@ -4,6 +4,12 @@ using System.Threading.Tasks;
 using IPA.Utilities.Async;
 using SongDetailsCache;
 using SongDetailsCache.Structs;
+#if LEGATO_EARLY_SCENE_SETUP
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Legato.Beatmaps;
+#endif
 
 namespace SongRankedBadge
 {
@@ -14,6 +20,11 @@ namespace SongRankedBadge
         private SongDetails? _songDetails = null;
         private Task<SongDetails>? _initialization;
         private volatile bool _stopped;
+#if LEGATO_EARLY_SCENE_SETUP
+        private readonly Dictionary<string, string?> _earlyHashes = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _pendingHashes = new(StringComparer.OrdinalIgnoreCase);
+        private bool _readingHashes;
+#endif
 
         internal event Action? Ready;
         internal bool IsReady => !_stopped && _songDetails != null;
@@ -70,7 +81,56 @@ namespace SongRankedBadge
             _stopped = true;
             Ready = null;
             _songDetails = null;
+#if LEGATO_EARLY_SCENE_SETUP
+            _pendingHashes.Clear();
+            _earlyHashes.Clear();
+#endif
         }
+
+#if LEGATO_EARLY_SCENE_SETUP
+        internal bool TryGetEarlyRank(string levelId, out RankStatus status)
+        {
+            status = RankStatus.None;
+            if (!IsReady) return false;
+            if (_earlyHashes.TryGetValue(levelId, out string? hash))
+            {
+                if (hash != null) status = GetSongRankedStatus(hash);
+                return true;
+            }
+
+            _pendingHashes.Add(levelId);
+            StartHashReader();
+            return false;
+        }
+
+        private void StartHashReader()
+        {
+            if (_readingHashes || _stopped || _pendingHashes.Count == 0) return;
+            var owner = UnityMainThreadTaskScheduler.Default;
+            string root = Path.GetFullPath(CustomLevelsModelSO.customLevelsDirectoryPath);
+            string[] ids = _pendingHashes.ToArray();
+            _readingHashes = true;
+            Task.Run(() => ids.Select(levelId => EarlyMapFiles.FindHash(root, levelId)).ToArray())
+                .ContinueWith(task => PublishHashes(ids, task), CancellationToken.None, TaskContinuationOptions.None, owner);
+        }
+
+        private void PublishHashes(string[] ids, Task<string?[]> task)
+        {
+            _readingHashes = false;
+            if (task.IsFaulted) ReportFailure(task.Exception!);
+            if (_stopped) return;
+
+            string?[]? hashes = task.Status == TaskStatus.RanToCompletion ? task.Result : null;
+            for (int index = 0; index < ids.Length; index++)
+            {
+                _pendingHashes.Remove(ids[index]);
+                _earlyHashes[ids[index]] = hashes?[index];
+            }
+            try { Ready?.Invoke(); }
+            catch (Exception error) { ReportFailure(error); }
+            StartHashReader();
+        }
+#endif
 
         internal RankStatus GetSongRankedStatus(string hash)
         {

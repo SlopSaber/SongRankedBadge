@@ -1,0 +1,13 @@
+{
+  "id": "SongRankedBadge",
+  "name": "SongRankedBadge",
+  "author": "qe201020335",
+  "version": "1.0.6",
+  "description": "Shows rank and curated badges in custom-song lists.",
+  "gameVersion": "0.11.1",
+  "dependsOn": {
+    "BSIPA": "^5.0.0",
+    "SongDetailsCache": "^1.4.0",
+    "BeatSaberMarkupLanguage": "^1.12.0"
+  }
+}
